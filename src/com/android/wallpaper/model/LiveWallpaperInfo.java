@@ -25,7 +25,6 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
 import android.net.Uri;
-import android.os.Bundle;
 import android.os.Parcel;
 import android.service.wallpaper.WallpaperService;
 import android.text.TextUtils;
@@ -199,7 +198,8 @@ public class LiveWallpaperInfo extends WallpaperInfo {
 
     protected LiveWallpaperInfo(Parcel in) {
         super(in);
-        mInfo = in.readParcelable(android.app.WallpaperInfo.class.getClassLoader());
+        mInfo = in.readParcelable(android.app.WallpaperInfo.class.getClassLoader(),
+                android.app.WallpaperInfo.class);
         mVisibleTitle = in.readInt() == 1;
         mCollectionId = in.readString();
         mWallpaperDescription = in.readParcelable(WallpaperDescription.class.getClassLoader(),
@@ -439,17 +439,7 @@ public class LiveWallpaperInfo extends WallpaperInfo {
     @Override
     public Asset getThumbAsset(Context context) {
         if (mThumbAsset == null) {
-            Uri thumbnailUri = null;
-            Bundle metadata = mInfo.getServiceInfo().metaData;
-            if (metadata != null) {
-                String thumbnail = metadata.getString("android.service.wallpaper.thumbnail");
-                if (thumbnail != null) {
-                    thumbnailUri = Uri.parse(thumbnail);
-                }
-            }
-            mThumbAsset = thumbnailUri == null
-                    ? new LiveWallpaperThumbAsset(context, mInfo)
-                    : new LiveWallpaperThumbAsset(context, mInfo, thumbnailUri, true);
+            mThumbAsset = new LiveWallpaperThumbAsset(context, mInfo);
         }
         return mThumbAsset;
     }

@@ -98,7 +98,12 @@ public class LegacyPartnerWallpaperInfo extends WallpaperInfo {
                 name = name.substring(0, dotPos);
             }
 
-            String thumbName = name + extension;
+            if (name.endsWith("_small")) {
+                // Skip thumbnails as they are handled when we iterate over the full size counterpart.
+                continue;
+            }
+
+            String thumbName = name + "_small" + extension;
             wallpaperInfos.add(new LegacyPartnerWallpaperInfo(thumbName, fullName));
         }
 
